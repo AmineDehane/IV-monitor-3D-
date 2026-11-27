@@ -8,6 +8,7 @@ import { CONFIG } from './config.js';
 import * as data from './data.js';
 import { buildBuilding, applyFloorAlpha, updateBedVisual, updateRoomTints, DIM } from './building.js';
 import * as ui from './ui.js';
+import * as plan from './plan.js';
 
 const L = CONFIG.LAYOUT;
 
@@ -64,6 +65,7 @@ const S = {
   gap: L.FLOOR_GAP, gapTarget: L.FLOOR_GAP,
   explode: false, hideOthers: false, labels: true, nurse: CONFIG.NURSE_RESPONSE.enabled,
   tour: null,
+  mode: '3d',            // '3d' | 'plan'
 };
 
 // ── camera controller ──
@@ -240,12 +242,41 @@ async function startTour() {
 }
 function stopTour() { if (S.tour) S.tour.cancelled = true; S.tour = null; ui.setTour(false); }
 
+// ── 3D ⇄ floor plan ──
+function setMode(mode) {
+  if (mode === S.mode) return;
+  stopTour();
+  S.mode = mode;
+  ui.setMode(mode);
+  if (mode === 'plan') {
+    plan.select(S.view !== 'building' && S.floor != null ? S.floor : 'all');
+    closePlanRoom();
+    plan.update();
+  } else {
+    ui.closePlanRoom();
+    plan.setOpenRoom(null, null);
+    ui.setView(S.view, S.floor, S.room, S.focusBed);
+    camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight); labels.setSize(innerWidth, innerHeight);
+  }
+}
+function openPlanRoom(roomId, bedId = null) {
+  const room = data.getRoom(roomId);
+  if (plan.getSelected() !== 'all' && plan.getSelected() !== room.floorIndex) plan.select(room.floorIndex);
+  plan.setOpenRoom(roomId, bedId);
+  ui.openPlanRoom(roomId, bedId);
+}
+function closePlanRoom() { ui.closePlanRoom(); plan.setOpenRoom(null, null); }
+const isPlan = () => S.mode === 'plan';
+
 // ── UI wiring ──
 ui.initUI({
-  onFloor: (i) => { stopTour(); enterFloor(i); document.body.classList.remove('menu-open'); },
+  onFloor: (i) => { stopTour(); isPlan() ? plan.select(i) : enterFloor(i); document.body.classList.remove('menu-open'); },
   onBuilding: () => { stopTour(); goBuilding(); },
-  onRoom: (roomId, bedId) => { stopTour(); enterRoom(roomId, bedId); },
-  onBed: (bedId) => focusBed(bedId),
+  onRoom: (roomId, bedId) => { stopTour(); isPlan() ? openPlanRoom(roomId, bedId) : enterRoom(roomId, bedId); },
+  onBed: (bedId) => { if (isPlan()) { plan.setOpenRoom(data.getBed(bedId).roomId, bedId); ui.focusBedCard(bedId); } else focusBed(bedId); },
+  onCloseRoom: () => closePlanRoom(),
+  onMode: (m) => setMode(m),
   onBack: () => { stopTour(); back(); },
   onTour: (start = true) => (start ? startTour() : stopTour()),
   onSpeed: (s) => data.setSpeed(s),
@@ -258,6 +289,7 @@ ui.initUI({
     if (key === 'nurse') { CONFIG.NURSE_RESPONSE.enabled = on; }
   },
 });
+plan.initPlan({ onRoom: (roomId, bedId) => openPlanRoom(roomId, bedId) });
 ui.setTogglesFromState({ explode: S.explode, hideOthers: S.hideOthers, labels: S.labels, nurse: S.nurse });
 
 // floor badges are clickable
@@ -268,15 +300,17 @@ B.floors.forEach((f) => {
 
 data.on('tick', () => {
   ui.refresh();
+  if (isPlan()) plan.update();
   B.floors.forEach((f) => ui.renderBadge(f.badgeEl, f.index));
   refreshLabelVisibility();
 });
 data.on('change', () => {
   ui.refresh();
+  if (isPlan()) plan.update();
   B.floors.forEach((f) => ui.renderBadge(f.badgeEl, f.index));
   refreshLabelVisibility();
 });
-data.on('alert', (bed) => ui.toast(bed, () => { stopTour(); enterRoom(bed.roomId, bed.id); }));
+data.on('alert', (bed) => ui.toast(bed, () => { stopTour(); isPlan() ? openPlanRoom(bed.roomId, bed.id) : enterRoom(bed.roomId, bed.id); }));
 
 // ── picking ──
 const ray = new THREE.Raycaster();
@@ -345,6 +379,13 @@ function setHover(h) {
 
 addEventListener('keydown', (e) => {
   if (e.target.closest?.('input, textarea')) return;
+  if (e.key === 'v' || e.key === 'V') return setMode(isPlan() ? '3d' : 'plan');
+  if (isPlan()) {
+    if (e.key === 'Escape') { if (document.body.classList.contains('plan-room')) closePlanRoom(); else plan.select('all'); }
+    else if (/^[1-9]$/.test(e.key) && +e.key <= N) plan.select(+e.key - 1);
+    else if (e.key === '0' || e.key === 'a') plan.select('all');
+    return;
+  }
   if (S.tour && e.key !== 't') stopTour();
   if (e.key === 'Escape') back();
   else if (/^[1-9]$/.test(e.key) && +e.key <= N) enterFloor(+e.key - 1);
@@ -383,8 +424,10 @@ function frame(now) {
   tintTimer += dt;
   if (tintTimer > 0.05) { tintTimer = 0; B.floors.forEach((f) => f.group.visible && updateRoomTints(f)); }
 
-  renderer.render(scene, camera);
-  labels.render(scene, camera);
+  if (!isPlan()) {
+    renderer.render(scene, camera);
+    labels.render(scene, camera);
+  }
   requestAnimationFrame(frame);
 }
 
@@ -396,4 +439,4 @@ refreshLabelVisibility();
 requestAnimationFrame(frame);
 
 // expose for debugging / sensor tests in the console:  iv.updateBagReading('302-A', 45)
-window.iv = { ...data, enterFloor, enterRoom, goBuilding, S };
+window.iv = { ...data, enterFloor, enterRoom, goBuilding, setMode, plan, S };

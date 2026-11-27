@@ -8,6 +8,7 @@ Built with plain JavaScript and [Three.js](https://threejs.org). There's no buil
 - **Building view:** an isometric cut-away of all floors. Each floor has a notification badge at its top-right corner showing its alert count; the badge is red and pulsing when a bag is critical.
 - **Floor view:** click a floor or its badge to get a top-down view of every room. The floors above fade away. Rooms are tinted by their worst bed, each bed shows a % label, and an alert stack slides in at the top right.
 - **Room view:** click a room to zoom in on the beds. A side panel shows volume, load cell weight, drip rate and time to empty for each bed, with **Acknowledge** and **Replace bag** buttons.
+- **Floor plan mode:** use the **3D / Floor plan** switch in the header (or press `V`) for a simple top-down plan of every floor with every bag shown live: fill level, %, mL and time left. You can view all floors at once or one at a time, and click any room or bed to open the panel with **Acknowledge** and **Replace bag**.
 - **Explode floors**, **Hide other floors**, and an **Auto fly-through** that tours every floor
 - Hover tooltips, toast alerts, keyboard shortcuts, and a mobile layout
 
@@ -56,6 +57,8 @@ iv.updateBagReading('302-A', 35)   // nearly empty → Alarm
 | `E` | Explode floors |
 | `H` | Hide other floors |
 | `T` | Fly-through |
+| `V` | Switch between 3D and the floor plan |
+| `0` / `A` | All floors (floor plan) |
 
 ## Project layout
 ```
@@ -65,6 +68,7 @@ js/config.js        all tunable constants
 js/data.js          bed registry, weight→volume, alerts, simulation, WebSocket hook
 js/building.js      3D scene: floors, rooms, beds, poles, bags
 js/ui.js            header, sidebar, alerts, room panel, tooltips, toasts
-js/main.js          renderer, camera controller, picking, main loop
+js/plan.js          2D live floor plan view
+js/main.js          renderer, camera controller, picking, mode switch, main loop
 lib/                vendored three.js r187 (MIT)
 ```

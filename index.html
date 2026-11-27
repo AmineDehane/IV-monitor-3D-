@@ -23,6 +23,12 @@
       <svg viewBox="0 0 24 24" width="22" height="22"><path fill="#2dd4bf" d="M12 2s7 7.6 7 12.5A7 7 0 0 1 5 14.5C5 9.6 12 2 12 2Z"/><path fill="#0b1220" d="M9 14h6v1.6H9z"/><path fill="#0b1220" d="M11.2 11.8h1.6v6h-1.6z"/></svg>
       <span>IV Monitor <em>3D</em></span>
     </div>
+    <div id="modeToggle" class="seg-ctl mode" role="tablist" aria-label="View mode">
+      <button data-mode="3d" class="on" title="3D building (V)">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>3D</button>
+      <button data-mode="plan" title="Live floor plan (V)">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 10h18M10 3v7M14 14v7"/></svg><span class="long">Floor plan</span><span class="short">Plan</span></button>
+    </div>
     <button id="btnBack" class="icon-btn" aria-label="Back" disabled>
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg>
     </button>
@@ -42,6 +48,7 @@
     <div class="side-title">Floors</div>
     <div id="floorList"></div>
 
+    <div class="view3d">
     <div class="side-actions">
       <button id="btnOverview" class="btn">
         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>Overview</button>
@@ -53,6 +60,7 @@
     <label class="tog"><input type="checkbox" data-toggle="explode" /><span></span>Explode floors <kbd>E</kbd></label>
     <label class="tog"><input type="checkbox" data-toggle="hideOthers" /><span></span>Hide other floors <kbd>H</kbd></label>
     <label class="tog"><input type="checkbox" data-toggle="labels" /><span></span>Bed labels</label>
+    </div>
 
     <div id="simBox">
       <div class="side-title">Simulation</div>
@@ -71,10 +79,12 @@
       <div id="notifList"></div>
     </section>
     <section id="roomPanel" class="glass">
-      <div class="panel-head"><div><b id="roomTitle">Room</b><small id="roomSub"></small></div></div>
+      <div class="panel-head"><div><b id="roomTitle">Room</b><small id="roomSub"></small></div><button id="roomClose" class="icon-btn" aria-label="Close">✕</button></div>
       <div id="roomBeds"></div>
     </section>
   </div>
+
+  <main id="plan" aria-label="Live floor plan"></main>
 
   <div id="tour" class="glass"><span class="rec"></span><span id="tourText">Fly-through</span><button id="tourStop">Stop</button></div>
   <div id="hint"></div>

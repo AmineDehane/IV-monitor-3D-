@@ -208,6 +208,87 @@ body[data-view="room"] #notifPanel { max-height: 34%; }
 .bed-marker.acked { opacity: .65; }
 @keyframes markerPulse { 50% { transform: scale(1.25); box-shadow: 0 0 0 2px #fff, 0 0 0 8px rgba(255,31,75,.35); } }
 
+/* ── mode toggle (3D ⇄ floor plan) ── */
+.seg-ctl.mode { display: flex; margin: 0; padding: 3px; gap: 2px; }
+.seg-ctl.mode button { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; white-space: nowrap; }
+.seg-ctl.mode .short { display: none; }
+#roomClose { display: none; width: 28px; height: 28px; font-size: 13px; }
+.view3d { display: flex; flex-direction: column; gap: 6px; }
+
+body.plan #stage { visibility: hidden; }
+body.plan #btnBack, body.plan #crumbs, body.plan #hint, body.plan .view3d, body.plan #tour { display: none; }
+body.plan #right { transform: translateX(calc(100% + 20px)); }
+body.plan.plan-room #right { transform: none; }
+body.plan #notifPanel { display: none; }
+body.plan #roomClose { display: grid; }
+
+/* ── floor plan view ── */
+#plan { position: fixed; top: 72px; left: 276px; right: 10px; bottom: 10px; display: none; flex-direction: column; gap: 10px; z-index: 2; transition: right .45s cubic-bezier(.2,.8,.2,1); }
+body.plan #plan { display: flex; }
+body.plan.plan-room #plan { right: 360px; }
+.plan-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.plan-tabs { display: flex; gap: 4px; padding: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; backdrop-filter: blur(14px); overflow-x: auto; max-width: 100%; }
+.plan-tab { display: inline-flex; align-items: center; gap: 7px; border: 0; background: none; padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.plan-tab:hover { color: var(--text); background: rgba(255,255,255,.06); }
+.plan-tab.on { background: rgba(255,255,255,.14); color: var(--text); }
+.plan-tab .pill { height: 18px; min-width: 18px; font-style: normal; font-size: 10.5px; padding: 0 5px; }
+.plan-tab .pill:empty { display: none; }
+.plan-tab.hot .pill { animation: pillPulse 1.2s ease-in-out infinite; }
+.plan-hint { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 7px; }
+.plan-hint::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--normal); box-shadow: 0 0 0 3px rgba(45,212,191,.2); animation: blink 1.6s ease-in-out infinite; }
+
+.plan-grid { flex: 1; min-height: 0; overflow: auto; display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); align-content: start; }
+.plan-grid.all { grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); }
+.plan-card { padding: 10px 12px 12px; display: flex; flex-direction: column; min-width: 0; }
+.plan-card[hidden] { display: none; }
+.pc-head { display: flex; align-items: center; gap: 10px; margin: 0 2px 8px; }
+.pc-title { border: 0; background: none; padding: 0; font-size: 14px; font-weight: 700; }
+.pc-title:hover { color: #93c5fd; }
+.pc-sub { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pc-head .floor-badge { margin: 0 0 0 auto; }
+.plan-svg { width: 100%; height: auto; display: block; max-height: calc(100vh - 190px); }
+.plan-grid.all .plan-svg { max-height: calc((100vh - 300px) / 2); min-height: 200px; }
+
+/* plan drawing */
+.plan-svg { font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+.plan-svg .hall { fill: #cfd7e1; }
+.plan-svg .hall-line { stroke: #aab6c5; stroke-width: 2; stroke-dasharray: 14 10; }
+.plan-svg .hall-label { fill: #8a98ab; font-size: 13px; font-weight: 700; letter-spacing: .35em; text-anchor: middle; }
+.plan-svg .outline { fill: none; stroke: #334155; stroke-width: 7; }
+.plan-svg .walls line { stroke: #334155; stroke-width: 5; stroke-linecap: square; }
+.plan-svg .room { cursor: pointer; }
+.plan-svg .room-fill { fill: #eef2f6; transition: fill .4s; }
+.plan-svg .room:hover .room-fill { fill: #e0ebf8; }
+.plan-svg .room.w-low .room-fill { fill: #fbf0d4; }
+.plan-svg .room.w-critical .room-fill { fill: #f9dfdf; }
+.plan-svg .room.w-alarm .room-fill { fill: #fbd5db; animation: roomAlarm 1.4s ease-in-out infinite; }
+.plan-svg .room.sel .room-fill { stroke: #3b82f6; stroke-width: 6; }
+@keyframes roomAlarm { 50% { fill: #f7b6c2; } }
+.plan-svg .room-num { font-size: 17px; font-weight: 800; fill: #64748b; }
+
+.plan-svg .bed-g { --c: var(--normal); --cd: #0f9488; }
+.plan-svg .bed-g.s-low { --c: var(--low); --cd: #c26a04; }
+.plan-svg .bed-g.s-critical { --c: var(--critical); --cd: #dc2626; }
+.plan-svg .bed-g.s-alarm { --c: var(--alarm); --cd: #e11d48; }
+.plan-svg .bed-hit { fill: transparent; }
+.plan-svg .bed-g:hover .bed-hit { fill: rgba(59,130,246,.07); }
+.plan-svg .bed-g.focus .bed-hit { fill: rgba(59,130,246,.1); stroke: #3b82f6; stroke-width: 2.5; stroke-dasharray: 6 5; }
+.plan-svg .bed { fill: #ffffff; stroke: #94a3b8; stroke-width: 2.5; }
+.plan-svg .bed-g.s-low .bed, .plan-svg .bed-g.s-critical .bed, .plan-svg .bed-g.s-alarm .bed { stroke: var(--c); stroke-width: 4; }
+.plan-svg .pillow { fill: #e2e8f0; }
+.plan-svg .blanket { fill: #9cc3ea; }
+.plan-svg .bed-letter { font-size: 15px; font-weight: 800; fill: #ffffff; text-anchor: middle; }
+.plan-svg .hook { stroke: #64748b; stroke-width: 3; stroke-linecap: round; }
+.plan-svg .bag { fill: #f8fbff; stroke: #94a3b8; stroke-width: 2; }
+.plan-svg .port { fill: #94a3b8; }
+.plan-svg .liq { fill: var(--c); transform-box: fill-box; transform-origin: 50% 100%; transition: transform .9s ease, fill .3s; }
+.plan-svg .pct { font-size: 25px; font-weight: 800; fill: var(--cd); text-anchor: middle; font-variant-numeric: tabular-nums; }
+.plan-svg .ml, .plan-svg .eta { font-size: 13.5px; font-weight: 600; fill: #64748b; text-anchor: middle; font-variant-numeric: tabular-nums; }
+.plan-svg .bed-g.s-critical .eta, .plan-svg .bed-g.s-alarm .eta { fill: var(--cd); }
+.plan-svg .bed-g.s-alarm:not(.acked) .liq, .plan-svg .bed-g.s-alarm:not(.acked) .pct { animation: blink .8s steps(2) infinite; }
+.plan-svg .bed-g.s-alarm:not(.acked) .bed { animation: bedAlarm .8s ease-in-out infinite; }
+@keyframes bedAlarm { 50% { stroke-width: 8; } }
+
 .mobile-only { display: none; }
 .noscript { position: fixed; inset: 0; display: grid; place-items: center; }
 
@@ -229,6 +310,17 @@ body[data-view="room"] #notifPanel { max-height: 34%; }
   #toasts { bottom: calc(38vh + 16px); }
   body[data-view="building"] #toasts { bottom: 16px; }
   .toast { min-width: 0; width: 92vw; }
+  #plan { left: 6px; right: 6px; top: 60px; bottom: 6px; }
+  body.plan.plan-room #plan { right: 6px; bottom: calc(38vh + 12px); }
+  .plan-grid.all { grid-template-columns: minmax(0, 1fr); }
+  .plan-grid.all .plan-svg, .plan-svg { max-height: none; min-height: 0; }
+  .plan-hint { display: none; }
+  .pc-sub { display: none; }
+  .seg-ctl.mode .long { display: none; }
+  .seg-ctl.mode .short { display: inline; }
+  .seg-ctl.mode button { padding: 5px 8px; }
+  body.plan #crumbs { display: none; }
+  .brand { display: none; }
   .bed-label { font-size: 9px; padding: 1px 5px 1px 3px; gap: 3px; }
   .bed-label i { width: 6px; height: 6px; }
   .room-label { font-size: 9.5px; padding: 0 5px; }

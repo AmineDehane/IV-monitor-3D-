@@ -61,6 +61,8 @@ export function initUI(handlers) {
   $('#tourStop').addEventListener('click', () => H.onTour(false));
   $('#btnBack').addEventListener('click', () => H.onBack());
   $('#btnMenu').addEventListener('click', () => document.body.classList.toggle('menu-open'));
+  $('#roomClose').addEventListener('click', () => H.onCloseRoom());
+  document.querySelectorAll('#modeToggle [data-mode]').forEach((b) => b.addEventListener('click', () => H.onMode(b.dataset.mode)));
 
   // breadcrumb
   $('#crumbs').addEventListener('click', (e) => {
@@ -109,6 +111,31 @@ export function setView(view, floorIndex, roomId, focusBed) {
   refresh();
 }
 
+const isPlan = () => document.body.classList.contains('plan');
+
+export function setMode(mode) {
+  document.body.classList.toggle('plan', mode === 'plan');
+  document.querySelectorAll('#modeToggle [data-mode]').forEach((b) => b.classList.toggle('on', b.dataset.mode === mode));
+  hideTooltip();
+}
+
+export function setActiveFloor(fi) {
+  sideRefs.forEach((r, i) => r.el.classList.toggle('active', fi != null && i === fi));
+}
+
+// room panel used by the floor plan view
+export function openPlanRoom(roomId, bedId) {
+  state.focusBed = bedId;
+  if (!roomRefs || roomRefs.roomId !== roomId) buildRoomPanel(roomId);
+  $('#roomPanel').classList.add('show');
+  document.body.classList.add('plan-room');
+  focusBedCard(bedId);
+}
+export function closePlanRoom() {
+  document.body.classList.remove('plan-room');
+  if (isPlan()) roomRefs = null;
+}
+
 export function focusBedCard(bedId) {
   state.focusBed = bedId;
   if (!roomRefs) return;
@@ -133,8 +160,8 @@ export function refresh() {
     r.el.classList.toggle('pulse', s.unacked > 0);
   });
 
-  if (state.view !== 'building') renderNotifications(state.floor);
-  if (state.view === 'room') updateRoomPanel();
+  if (state.view !== 'building' && !isPlan()) renderNotifications(state.floor);
+  if (roomRefs) updateRoomPanel();
 }
 
 export function renderBadge(el, fi) {
