@@ -8,7 +8,7 @@ Built with plain JavaScript and [Three.js](https://threejs.org). There's no buil
 - **Building view:** an isometric cut-away of all floors. Each floor has a notification badge at its top-right corner showing its alert count; the badge is red and pulsing when a bag is critical.
 - **Floor view:** click a floor or its badge to get a top-down view of every room. The floors above fade away. Rooms are tinted by their worst bed, each bed shows a % label, and an alert stack slides in at the top right.
 - **Room view:** click a room to zoom in on the beds. A side panel shows volume, load cell weight, drip rate and time to empty for each bed, with **Acknowledge** and **Replace bag** buttons.
-- **Floor plan mode:** use the **3D / Floor plan** switch in the header (or press `V`) for a simple top-down plan of every floor with every bag shown live: fill level, %, mL and time left. You can view all floors at once or one at a time, and click any room or bed to open the panel with **Acknowledge** and **Replace bag**.
+- **Floor plan mode:** use the **3D / Floor plan** switch in the header (or press `V`) for a simple top-down plan of every floor with every bag's fill level and % shown live. You can view all floors at once or one at a time, and click any room or bed to open the panel with **Acknowledge** and **Replace bag**.
 - **Explode floors**, **Hide other floors**, and an **Auto fly-through** that tours every floor
 - Hover tooltips, toast alerts, keyboard shortcuts, and a mobile layout
 

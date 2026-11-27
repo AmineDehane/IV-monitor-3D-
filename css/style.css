@@ -282,9 +282,7 @@ body.plan.plan-room #plan { right: 360px; }
 .plan-svg .bag { fill: #f8fbff; stroke: #94a3b8; stroke-width: 2; }
 .plan-svg .port { fill: #94a3b8; }
 .plan-svg .liq { fill: var(--c); transform-box: fill-box; transform-origin: 50% 100%; transition: transform .9s ease, fill .3s; }
-.plan-svg .pct { font-size: 25px; font-weight: 800; fill: var(--cd); text-anchor: middle; font-variant-numeric: tabular-nums; }
-.plan-svg .ml, .plan-svg .eta { font-size: 13.5px; font-weight: 600; fill: #64748b; text-anchor: middle; font-variant-numeric: tabular-nums; }
-.plan-svg .bed-g.s-critical .eta, .plan-svg .bed-g.s-alarm .eta { fill: var(--cd); }
+.plan-svg .pct { font-size: 34px; font-weight: 800; fill: var(--cd); text-anchor: middle; font-variant-numeric: tabular-nums; }
 .plan-svg .bed-g.s-alarm:not(.acked) .liq, .plan-svg .bed-g.s-alarm:not(.acked) .pct { animation: blink .8s steps(2) infinite; }
 .plan-svg .bed-g.s-alarm:not(.acked) .bed { animation: bedAlarm .8s ease-in-out infinite; }
 @keyframes bedAlarm { 50% { stroke-width: 8; } }

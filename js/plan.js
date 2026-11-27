@@ -16,17 +16,10 @@ let H = {};
 let root, grid, tabs;
 let selected = 'all';
 let openRoom = null, focusBed = null;
-const bedRefs = new Map();   // bedId → { g, liq, pct, ml, eta, last }
+const bedRefs = new Map();   // bedId → { g, liq, pct, last }
 const roomEls = new Map();   // roomId → <g>
 const cards = [];            // per floor → { el, sub, badge }
 const tabRefs = [];
-
-const fmtShortEta = (min) => {
-  if (!isFinite(min)) return '—';
-  if (min < 0.5) return 'empty';
-  if (min < 60) return `${Math.max(1, Math.round(min))} min left`;
-  return `${Math.floor(min / 60)}h ${String(Math.round(min % 60)).padStart(2, '0')}m left`;
-};
 
 function bedSVG(id, i, n, top) {
   const zw = (RW - 24) / n, x0 = 12 + i * zw;
@@ -36,10 +29,10 @@ function bedSVG(id, i, n, top) {
   const blanketY = top ? by + 60 : by + 4;
   const bagX = bx + BED_W + 10, bagY = top ? by + 6 : by + BED_H - 6 - BAG_H;
   const cx = bx + GROUP_W / 2;
-  const t1 = top ? by + BED_H + 34 : by - 62;
+  const t1 = top ? by + BED_H + 52 : by - 26;
   return `
   <g class="bed-g" data-bed="${id}">
-    <rect class="bed-hit" x="${x0 + 2}" y="${top ? by - 6 : t1 - 26}" width="${zw - 4}" height="${BED_H + 98}" rx="10"/>
+    <rect class="bed-hit" x="${x0 + 2}" y="${top ? by - 6 : t1 - 38}" width="${zw - 4}" height="${BED_H + 82}" rx="10"/>
     <rect class="bed" x="${bx}" y="${by}" width="${BED_W}" height="${BED_H}" rx="9"/>
     <rect class="pillow" x="${bx + 7}" y="${pillowY}" width="${BED_W - 14}" height="18" rx="5"/>
     <rect class="blanket" x="${bx + 2}" y="${blanketY}" width="${BED_W - 4}" height="56" rx="6"/>
@@ -49,8 +42,6 @@ function bedSVG(id, i, n, top) {
     <rect class="liq" x="${bagX + 3}" y="${bagY + 3}" width="${BAG_W - 6}" height="${BAG_H - 6}" rx="4"/>
     <rect class="port" x="${bagX + BAG_W / 2 - 3}" y="${bagY + BAG_H}" width="6" height="7" rx="1.5"/>
     <text class="pct" x="${cx}" y="${t1}">--%</text>
-    <text class="ml" x="${cx}" y="${t1 + 19}"></text>
-    <text class="eta" x="${cx}" y="${t1 + 36}"></text>
   </g>`;
 }
 
@@ -134,7 +125,7 @@ export function initPlan(handlers) {
 
   grid.querySelectorAll('.bed-g').forEach((g) => {
     bedRefs.set(g.dataset.bed, {
-      g, liq: g.querySelector('.liq'), pct: g.querySelector('.pct'), ml: g.querySelector('.ml'), eta: g.querySelector('.eta'), last: '',
+      g, liq: g.querySelector('.liq'), pct: g.querySelector('.pct'), last: '',
     });
   });
   grid.querySelectorAll('.room').forEach((r) => roomEls.set(r.dataset.room, r));
@@ -182,8 +173,6 @@ export function update() {
     if (r.g.getAttribute('class') !== cls) r.g.setAttribute('class', cls);
     const pct = `${b.pct < 10 ? b.pct.toFixed(1) : Math.round(b.pct)}%`;
     if (pct !== r.last) { r.pct.textContent = pct; r.last = pct; }
-    r.ml.textContent = `${Math.round(b.volume)} mL`;
-    r.eta.textContent = b.volume < 1 ? 'empty' : fmtShortEta(b.etaMin);
   });
   floors.forEach((f) => {
     f.rooms.forEach((room) => {
